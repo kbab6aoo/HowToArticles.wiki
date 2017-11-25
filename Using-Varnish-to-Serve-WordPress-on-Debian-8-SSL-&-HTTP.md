@@ -60,6 +60,120 @@ sudo touch /etc/varnish/custom.vcl
 2. Varnish configuration uses a domain-specific language called Varnish Configuration Language (VCL). First, specify the VCL version used:  
 
 File excerpt: **/etc/varnish/custom.vcl**
+```
+vcl 4.0;
+```
+3. Specify that the backend (Nginx) is listening on port `8080`, by adding the backend default directive:  
+
+File excerpt: **/etc/varnish/custom.vcl**
+```
+backend default {
+	.host = "localhost";
+	.port = "8080";
+}
+```
+4. Allow cache-purging requests only from localhost using the acl directive:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+```
+acl purger {
+	"localhost";
+	"203.0.113.100";
+	"2001:DB8::1234";
+}
+```
+Remember to substitute your server's actual IP addresses for the example addresses.  
+
+5. Create the `sub vcl_recv` routine, which is used when a request is sent by a HTTP client.  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+```
+sub vcl_recv {
+
+}
+```
+The settings in the following steps should be placed inside the sub vcl_recv brackets:  
+
+* Redirect HTTP requests to HTTPS for our SSL website:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+```
+if (client.ip != "127.0.0.1" && req.http.host ~ "example-over-https.com") {
+ set req.http.x-redir = "https://www.example-over-https.com" + req.url;
+ return(synth(850, ""));
+ }
+```
+Remember to replace the _**example domain**_ with your own.  
+
+* Allow cache-purging requests only from the IP addresses in the above `acl purger` section (Step 4). If a purge request comes from a different IP address, an error message will be produced:  
+
+File excerpt: /etc/varnish/custom.vcl
+
+```
+if (req.method == "PURGE") {
+if (!client.ip ~ purger) {
+return(synth(405, "This IP is not allowed to send PURGE requests."));
+ 	}
+	return (purge);
+}
+```
+* Change the X-Forwarded-For header:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+
+```
+if (req.restarts == 0) {
+if (req.http.X-Forwarded-For) {
+set req.http.X-Forwarded-For = client.ip;
+	}
+}
+```
+* Exclude POST requests or those with basic authentication from caching:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+
+```
+if (req.http.Authorization || req.method == "POST") {
+return (pass);
+}
+```
+* Exclude RSS feeds from caching:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+
+```
+if (req.url ~ "/feed") {
+return (pass);
+}
+```
+* Tell Varnish not to cache the WordPress admin and login pages:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+
+```
+if (req.url ~ "wp-admin|wp-login") {
+return (pass);
+}
+```
+* WordPress sets many cookies that are safe to ignore. To remove them, add the following lines:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+```
+set req.http.cookie = regsuball(req.http.cookie, "wp-settings-\d+=[^;]+(; )?", "");
+set req.http.cookie = regsuball(req.http.cookie, "wp-settings-time-\d+=[^;]+(; )?", "");
+if (req.http.cookie == "") {
+unset req.http.cookie;
+	}
+```
+>### Note
+>This is the final setting to be placed inside the sub `vcl_recv` routine. All directives in the following steps (from Step 6 onward) should be placed after the closing `}`.
+
+
+
+
+
+
+
 
 
 
