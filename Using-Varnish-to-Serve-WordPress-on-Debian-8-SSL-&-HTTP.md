@@ -57,7 +57,8 @@ When you’ve made these changes, save and exit the file.
 ```
 sudo touch /etc/varnish/custom.vcl
 ```
-2. Varnish configuration uses a domain-specific language called Varnish Configuration Language (VCL). First, specify the VCL version used:
+2. Varnish configuration uses a domain-specific language called Varnish Configuration Language (VCL). First, specify the VCL version used:  
+
 File excerpt: **/etc/varnish/custom.vcl**
 
 
