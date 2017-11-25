@@ -240,7 +240,8 @@ This will also install the following dependencies:
 checking for libvorbis... configure: error: must have Ogg Vorbis v1.0 or above installed
 error: Bad exit status from /var/tmp/rpm-tmp.m4Gk3f (%build)
 ```
-**Solution 2: Install libvorbis-devel** For the Ogg Vorbis v1.0, install the libvorbis-devel package as shown below:  
+**Solution 2: Install libvorbis-devel** 
+For the Ogg Vorbis v1.0, install the libvorbis-devel package as shown below:  
 ```
 yum install libvorbis-devel  
 ```
