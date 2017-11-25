@@ -212,7 +212,244 @@ Remember to include in the above series any page that requires cookies to work, 
 >### Note
 >The “WooCommerce Recently Viewed” widget, which displays a group of recently viewed products, uses a cookie to store recent user-specific actions and this cookie prevents Varnish from caching product pages when they are browsed by visitors. If you want to cache product pages when they are only browsed, before products are added to the cart, you must disable this widget. 
 > 
->Special attention is required when enabling widgets that use cookies to store recent user-specific activities, if you want Varnish to cache as many pages as possible.
+>Special attention is required when enabling widgets that use cookies to store recent user-specific activities, if you want Varnish to cache as many pages as possible.  
+
+10. Change the headers for purge requests by adding the sub `vcl_deliver` directive:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+```
+sub vcl_deliver {
+if (req.http.X-Purger) {
+set resp.http.X-Purger = req.http.X-Purger;
+  }
+}
+```
+This concludes the `custom.vcl` configuration. You can now save and exit the file. The final `custom.vcl` file will look like this.  
+
+>### Note
+> You can download the complete sample configuration file using the link above and wget. If you do, remember to replace the variables as described above.  
+
+## Edit the Varnish Startup Configuration
+
+1. For Varnish to work properly, we also need to edit the /lib/systemd/system/varnish.service file to use our custom configuration file. Specifically, we’ll tell it to use the custom configuration file and modify the port number and allocated memory values to match the changes we made in our `/etc/default/varnish` file.
+
+Open `/lib/systemd/system/varnish.service` and find the two lines beginning with ExecStart. Modify them to look like this:  
+
+File excerpt: **/lib/systemd/system/varnish.service**  
+```
+ExecStartPre=/usr/sbin/varnishd -C -f /etc/varnish/custom.vcl
+ExecStart=/usr/sbin/varnishd -a :80 -T localhost:6082 -f /etc/varnish/custom.vcl -S /etc/varnish/secret -s malloc,1G
+```
+2. After saving and exiting the file, reload the `systemd` process:  
+```
+sudo systemctl daemon-reload
+```
+## Install and Configure PHP
+
+Before configuring Nginx, we have to install PHP-FPM. FPM is short for FastCGI Process Manager, and it allows the web server to act as a proxy, passing all requests with the `.php` file extension to the PHP interpreter.
+
+1. Install PHP-FPM:
+```
+sudo apt-get install php5-fpm php5-mysql
+```
+2. Open the /etc/php5/fpm/php.ini file. Find the directive cgi.fix_pathinfo=, uncomment and set it to 0. If this parameter is set to 1, the PHP interpreter will try to process the file whose path is closest to the requested path; if it’s set to 0, the interpreter will only process the file with the exact path, which is a safer option.  
+
+File excerpt: **/etc/php5/fpm/php.ini**
+```
+cgi.fix_pathinfo=0
+```
+After you’ve made this change, save and exit the file.
+
+3. Open `/etc/php5/fpm/pool.d/www.conf` and confirm that the `listen =` directive, which specifies the socket used by Nginx to pass requests to PHP-FPM, matches the following:  
+
+File excerpt: **/etc/php5/fpm/pool.d/www.conf**  
+```
+listen = /var/run/php5-fpm.sock
+```
+Save and exit the file.  
+
+4. Restart PHP-FPM:  
+```
+sudo systemctl restart php5-fpm
+```
+5. Open `/etc/Nginx/fastcgi_params` and find the `fastcgi_param HTTPS` directive. Below it, add the following two lines, which are necessary for Nginx to interact with the FastCGI service:  
+
+File excerpt: **/etc/Nginx/fastcgi_params**  
+```
+fastcgi_param  SCRIPT_FILENAME    $request_filename;
+fastcgi_param  PATH_INFO          $fastcgi_path_info;
+```
+Once you’re done, save and exit the file.
+
+## Configure Nginx  
+
+1. Open `/etc/Nginx/Nginx.conf` and comment out the `ssl_protocols` and `ssl_prefer_server_ciphers` directives. We’ll include these SSL settings in the server block within the `/etc/Nginx/sites-enabled/default` file:  
+
+File excerpt: **/etc/Nginx/Nginx.conf**  
+```
+# ssl_protocols TLSv1 TLSv1.1 TLSv1.2; # Dropping SSLv3, ref: POODLE
+# ssl_prefer_server_ciphers on;
+```
+2. Since the access logs and error logs will be defined for each individual website in the server block, comment out the `access_log` and `error_log` directives:
+
+File excerpt: **/etc/Nginx/Nginx.conf**  
+```
+# access_log /var/log/Nginx/access.log;
+# error_log /var/log/Nginx/error.log;
+```
+Save and exit the file.
+
+3. Next, we’ll configure the HTTP-only website, `www.example-over-http.com`. Begin by making a backup of the default server block (virtual host) file:  
+```
+sudo mv /etc/Nginx/sites-available/default /etc/Nginx/sites-available/default-backup
+```
+4. Open a new /etc/Nginx/sites-available/default file and add the following blocks:
+
+File excerpt: **/etc/Nginx/sites-available/default**  
+
+```
+server {
+  listen  8080;
+  listen  [::]:8080;
+  server_name  example-over-http.com;
+  return       301 http://www.example-over-http.com$request_uri;
+}
+
+server {
+  listen 8080;
+  listen [::]:8080;
+  server_name  www.example-over-http.com;
+  root /var/www/html/example-over-http.com/public_html;
+  port_in_redirect off;
+  index index.php;
+  location / {
+  try_files $uri $uri/ /index.php?$args;
+       }
+
+  location ~ \.php$ {
+       try_files $uri =404;
+       fastcgi_split_path_info ^(.+\.php)(/.+)$;
+       include fastcgi_params;
+       fastcgi_index index.php;
+       fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+       fastcgi_pass unix:/var/run/php5-fpm.sock;
+       }
+
+error_log /var/www/html/example-over-http.com/logs/error.log notice;
+
+}
+```
+A few things to note here:
+
+* The first server block is used to redirect all requests for `example-over-http.com` to `www.example-over-http.com`. This assumes you want to use the www subdomain and have added a DNS A record for it.
+* `listen [::]:8080;` is needed if you want your site to be also accesible over IPv6.
+* `port_in_redirect off;` prevents Nginx from appending the port number to the requested URL.
+* `fastcgi` directives are used to proxy requests for PHP code execution to PHP-FPM, via the FastCGI protocol.
+5. To configure Nginx for the SSL-encrypted website (in our example we called it www.example-over-https.com), you need two more server blocks. Append the following server blocks to your /etc/Nginx/sites-available/default file:  
+
+File excerpt: **/etc/Nginx/sites-available/default**  
+```
+server {
+   listen  443 ssl;
+   listen  [::]:443 ssl;
+   server_name  www.example-over-https.com;
+   port_in_redirect off;
+
+   ssl                  on;
+   ssl_certificate      /etc/Nginx/ssl/ssl-bundle.crt;
+   ssl_certificate_key  /etc/Nginx/ssl/example-over-https.com.key;
+   ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
+   ssl_ciphers ECDH+AESGCM:DH+AESGCM:ECDH+AES256:DH+AES256:ECDH+AES128:DH+AES:ECDH+3DES:DH+3DES:RSA+AESGCM:RSA+AES:RSA+3DES:!aNULL:!MD5:!DSS;
+   ssl_prefer_server_ciphers   on;
+
+   ssl_session_cache   shared:SSL:20m;
+   ssl_session_timeout 60m;
+
+   add_header Strict-Transport-Security "max-age=31536000";
+   add_header X-Content-Type-Options nosniff;
+
+   location / {
+     proxy_pass http://127.0.0.1:80;
+     proxy_set_header Host $http_host;
+     proxy_set_header X-Forwarded-Host $http_host;
+     proxy_set_header X-Real-IP $remote_addr;
+     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+     proxy_set_header X-Forwarded-Proto https;
+     proxy_set_header HTTPS "on";
+
+     access_log /var/www/html/example-over-https.com/logs/access.log;
+     error_log  /var/www/html/example-over-https.com/logs/error.log notice;
+     }
+}
+
+server {
+   listen 8080;
+   listen [::]:8080;
+   server_name  www.example-over-https.com;
+   root /var/www/html/example-over-https.com/public_html;
+   index index.php;
+   port_in_redirect off;
+
+   location / {
+      try_files $uri $uri/ /index.php?$args;
+   }
+
+   location ~ \.php$ {
+       try_files $uri =404;
+       fastcgi_split_path_info ^(.+\.php)(/.+)$;
+       include fastcgi_params;
+       fastcgi_index index.php;
+       fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+       fastcgi_param HTTPS on;
+       fastcgi_pass unix:/var/run/php5-fpm.sock;
+       }
+}
+```
+For an SSL-encrypted website, you need one server block to receive traffic on port `443` and pass decrypted traffic to Varnish on port `80`, and another server block to serve unencrypted traffic to Varnish on port `8080`, when Varnish asks for it.  
+
+>### Note
+>The ssl_certificate directive must specify the location and name of the SSL certificate file. Take a look at our guide to using SSL on Nginx for more information, and update the ssl_certificate and ssl_certificate_key values as needed.  
+
+Alternately, if you don’t have a commercially-signed SSL certificate (issued by a CA), you can issue a self-signed SSL certificate using openssl, but this should be done only for testing purposes. Self-signed sites will return a “This Connection is Untrusted” message when opened in a browser.  
+
+Now, let’s review the key points of the previous two server blocks:  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
