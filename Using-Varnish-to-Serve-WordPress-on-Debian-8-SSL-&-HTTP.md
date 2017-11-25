@@ -9,6 +9,22 @@ Both Varnish and Nginx are versatile tools with a variety of uses. This guide us
 ## **How Varnish and Nginx Work Together**  
 In this guide, we will configure Nginx and Varnish for two WordPress sites:
 - www.example-over-http.com will be an unencrypted, HTTP-only site.
-- www.example-over-https.com will be a separate, HTTPS-encrypted site.
+- www.example-over-https.com will be a separate, HTTPS-encrypted site.  
+
+For HTTP traffic, Varnish will listen on port `80`. If content is found in the cache, Varnish will serve it. If not, it will pass the request to Nginx on port `8080`. In the second case, Nginx will send the requested content back to Varnish on the same port, then Varnish will store the fetched content in the cache and deliver it to the client on port `80`.  
+
+For HTTPS traffic, Nginx will listen on port `443` and send decrypted traffic to Varnish on port `80`. If content is found in the cache, Varnish will send the unencrypted content from the cache back to Nginx, which will encrypt it and send it to the client. If content is not found in the cache, Varnish will request it from Nginx on port `8080`, store it in the cache, and then send it unencrypted to frontend Nginx, which will encrypt it and send it to the client’s browser.  
+
+Our setup is illustrated below. Please note that the frontend Nginx and the backend Nginx are one and are on the same server:
+
+![Nginx Diagram..!](https://github.com/kbab6aoo/HowToArticles/blob/myHowToArticles/images/varnishNginxDiagram.png)
+This tutorial assumes that you have SSH access to your server running Debian 8 (Jessie)
+
+## Before You Begin - Checklist
+1. Secure your server and create a standard user account
+2. Create a LEMP Stack on Debian 8
+3.Update your system
+
+
 
 
