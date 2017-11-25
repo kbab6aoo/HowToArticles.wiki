@@ -23,7 +23,53 @@ This tutorial assumes that you have SSH access to your server running Debian 8 (
 ## Before You Begin - Checklist
 1. Secure your server and create a standard user account
 2. Create a LEMP Stack on Debian 8
-3.Update your system
+3. Update your system
+## Install and Configure Varnish
+For all steps in this section, replace `203.0.113.100` with your servers' public IPv4 address, and `2001:DB8::1234` with it's IPv6 address.
+1. Update your package repositories and install Varnish:
+```
+sudo apt-get update
+sudo apt-get install varnish
+```
+2. Open `/etc/default/varnish` with sudo rights. To make sure Varnish starts at boot, under `Should we start varnishd at boot?` set the `START` to `yes`:
+File excerpt: **/etc/default/varnish**
+```
+START=yes
+```
+3. In the `Alternative 2` section, make the following changes to `DAEMON_OPTS`:
+File excerpt: **/etc/default/varnish**
+```
+DAEMON_OPTS="-a :80 \
+            -T localhost:6082 \
+            -f /etc/varnish/custom.vcl \
+            -S /etc/varnish/secret \
+            -s malloc,1G"
+```
+This will set Varnish to listen on port `80` and will instruct it to use the `custom.vcl` configuration file. The custom configuration file is used so that future updates to Varnish do not overwrite changes to `default.vcl`.  
+
+The `-s malloc,1G` line sets the maximum amount of RAM that will be used by Varnish to store content. This value can be adjusted to suit your needs, taking into account the server’s total RAM along with the size and expected traffic of your website. For example, on a system with 4 GB of RAM, you can allocate 2 or 3 GB to Varnish.
+
+When you’ve made these changes, save and exit the file.
+
+## Create a Custom Varnish Configuration File
+
+1. To start customizing your Varnish configuration, create a new file called custom.vcl:
+```
+sudo touch /etc/varnish/custom.vcl
+```
+2. Varnish configuration uses a domain-specific language called Varnish Configuration Language (VCL). First, specify the VCL version used:
+File excerpt: **/etc/varnish/custom.vcl**
+
+
+
+
+
+
+
+
+
+
+
 
 
 
