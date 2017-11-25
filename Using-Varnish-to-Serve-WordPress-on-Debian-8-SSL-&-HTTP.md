@@ -5,6 +5,7 @@ When cached resources is requested through Varnish, the request doesn't reach th
 One Varnish drawback is that it doesn't support SSL-encrypted traffic. You can circumvent this issue by using **Nginx** for both SSL decryption and as a backend web server. Using Nginx for both tasks reduces the complexity of the setup, leading to fewer potential points of failure, lower resources consumption, and fewer components to maintain.
 
 Both Varnish and Nginx are versatile tools with a variety of uses. This guide uses Varnish 4.0, which comes included in Debian 8 repositories, and presents a basic setup that you can refine to meet your specific needs.  
+
 **How Varnish and Nginx Work Together**  
 In this guide, we will configure Nginx and Varnish for two WordPress sites:
 - www.example-over-http.com will be an unencrypted, HTTP-only site.
