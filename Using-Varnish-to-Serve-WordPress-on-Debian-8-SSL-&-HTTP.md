@@ -168,6 +168,33 @@ unset req.http.cookie;
 >### Note
 >This is the final setting to be placed inside the sub `vcl_recv` routine. All directives in the following steps (from Step 6 onward) should be placed after the closing `}`.
 
+6. Redirect HTTP to HTTPS using the sub `vcl_synth` directive with the following settings:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+```
+sub vcl_synth {
+ 	if (resp.status == 850) {
+    	set resp.http.Location = req.http.x-redir;
+    	set resp.status = 302;
+    	return (deliver);
+ 		}
+}
+```
+7. Cache-purging for a particular page must occur each time we make edits to that page. To implement this, we use the sub vcl_purge directive:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+```
+sub vcl_purge {
+ 	set req.method = "GET";
+ 	set req.http.X-Purger = "Purged";
+ 	return (restart);
+	}
+```
+
+
+
+
+
 
 
 
