@@ -11,3 +11,7 @@ To follow this article, you will need the following:
 * Ubuntu 16.04 EC2 Instance
 * A non-root user with sudo privileges
 * Docker and Docker Compose installed
+
+We'll be using the official [WordPress](https://hub.docker.com/_/wordpress/%5D) and [MariaDB](https://hub.docker.com/_/mariadb/) Docker images. If you're curious, there's lots more info about these images and their configuration options on their respective GitHub and Docker Hub pages
+
+Let's start by making a folder where our data will live and creating a minimal docker-compose.yml file to run our WordPress container:
