@@ -190,6 +190,33 @@ sub vcl_purge {
  	return (restart);
 	}
 ```
+8. The sub `vcl_backend_response` directive is used to handle communication with the backend server, Nginx. We use it to set the amount of time the content remains in the cache. We can also set a grace period, which determines how Varnish will serve content from the cache even if the backend server is down. Time can be set in seconds (s), minutes (m), hours (h) or days (d). Here, we’ve set the caching time to 24 hours, and the grace period to 1 hour, but you can adjust these settings based on your needs:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+```
+sub vcl_backend_response {
+ 	set beresp.ttl = 24h;
+ 	set beresp.grace = 1h;
+```
+9. Before closing the `vcl_backend_response` block with a bracket, allow cookies to be set only if you are on admin pages or WooCommerce-specific pages:  
+
+File excerpt: **/etc/varnish/custom.vcl**  
+```
+ 	if (bereq.url !~ "wp-admin|wp-login|product|cart|checkout|my-account|/?remove_item=") {
+ 	unset beresp.http.set-cookie;
+ 	}
+}
+```
+Remember to include in the above series any page that requires cookies to work, for example `phpmyadmin|webmail|postfixadmin`, etc. If you change the WordPress login page from wp-login.php to something else, also add that new name to this series.  
+
+>### Note
+>The “WooCommerce Recently Viewed” widget, which displays a group of recently viewed products, uses a cookie to store recent user-specific actions and this cookie prevents Varnish from caching product pages when they are browsed by visitors. If you want to cache product pages when they are only browsed, before products are added to the cart, you must disable this widget. 
+> 
+>Special attention is required when enabling widgets that use cookies to store recent user-specific activities, if you want Varnish to cache as many pages as possible.
+
+
+
+
 
 
 
