@@ -99,7 +99,7 @@ sudo dpkg -i memcached_1.4.17-1_amd64.deb
 ```
 As you can see the assembly was carried out on the platform x86_64. Do you need another platform? No problem.
 
-**Assembly for a another platform. ** 
+**Assembly for a another platform.** 
 
 To build, for example, for the i386 platform we can use pbuilder - an automatic Debian Package Building system for personal development workstation environments.
 ```
