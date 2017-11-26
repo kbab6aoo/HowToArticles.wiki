@@ -4,7 +4,7 @@
 
 With root privilege, you can use the `rpm` command with appropriate options to manage the **RPM** software packages.
 
-In this article, let us review 15 practical examples of `rpm` command.
+In this article, let us review 15 practical examples of `rpm`.
 
 Let us take an `rpm` of Mysql Client and run through all our examples.
 
@@ -19,7 +19,7 @@ For example, In the `MySQL-client-3.23.57-1.i386.rpm` file:
 * 1 – Release
 * i386 – Architecture
 
-When you install a `RPM`, it checks whether your system is suitable for the software the `RPM` package contains, figures out where to install the files located inside the `rpm` package, installs them on your system, and adds that piece of software into its database of installed `RPM` packages.
+When you install `RPM`, it checks whether your system is suitable for the software the `RPM` package contains, figures out where to install the files located inside the `rpm` package, installs them on your system, and adds that piece of software into its database of installed `RPM` packages.
 
 The following `rpm` command installs Mysql client package.
 ```
@@ -37,7 +37,7 @@ You can also use [dpkg on Debian](http://www.thegeekstuff.com/2010/06/install-re
 
 **2. Query all the `RPM` Packages using rpm -qa**  
 
-You can use `rpm` command to query all the packages installed in your system.
+You can use `rpm` command to query all the packages installed on your system.
 ```
 # rpm -qa
 cdrecord-2.01-10.7.el5
@@ -49,12 +49,13 @@ setarch-2.0-1.1
 * -q query operation
 * -a queries all installed packages
 
-To identify whether a particular rpm package is installed on your system, combine rpm and grep command as shown below. Following command checks whether cdrecord package is installed on your system.
+To identify whether a particular `rpm` package is installed on your system, combine `rpm` and `grep` command as shown below. The following command checks whether the _**cdrecord**_ package is installed on your system.
 ```
 # rpm -qa | grep 'cdrecord'
 ```
-**3. Query a Particular `RPM` Package using rpm -q**  
-The above example lists all currently installed package. After installation of a package to check the installation, you can query a particular package and verify as shown below.
+**3. Query a Particular `RPM` Package using rpm -q** 
+ 
+The above example lists all currently installed packages. After installation of a package to check the installation, you can query a particular package and verify as shown below.
 ```
 # rpm -q MySQL-client
 MySQL-client-3.23.57-1
