@@ -1,32 +1,33 @@
-RPM command is used for installing, uninstalling, upgrading, querying, listing, and checking RPM Packages on your Linux System.  
+**RPM** command is used for installing, uninstalling, upgrading, querying, listing, and checking RPM Packages on your Linux System.  
 
-RPM stands for Red Hat Package Manager.
+**RPM** stands for **R**ed **H**at **P**ackage **M**anager.
 
-With root privilege, you can use the rpm command with appropriate options to manage the RPM software packages.
+With root privilege, you can use the `rpm` command with appropriate options to manage the **RPM** software packages.
 
-In this article, let us review 15 practical examples of rpm command.
+In this article, let us review 15 practical examples of `rpm` command.
 
-Let us take an rpm of Mysql Client and run through all our examples.
+Let us take an `rpm` of Mysql Client and run through all our examples.
 
 **1. Installing a RPM package Using rpm -ivh**  
-RPM filename has packagename, version, release and architecture name.
 
-For example, In the MySQL-client-3.23.57-1.i386.rpm file:  
+`RPM` filename has packagename, version, release and architecture name.
+
+For example, In the `MySQL-client-3.23.57-1.i386.rpm` file:  
 
 * MySQL-client – Package Name
 * 3.23.57 – Version
 * 1 – Release
 * i386 – Architecture
 
-When you install a RPM, it checks whether your system is suitable for the software the RPM package contains, figures out where to install the files located inside the rpm package, installs them on your system, and adds that piece of software into its database of installed RPM packages.
+When you install a `RPM`, it checks whether your system is suitable for the software the `RPM` package contains, figures out where to install the files located inside the `rpm` package, installs them on your system, and adds that piece of software into its database of installed `RPM` packages.
 
-The following rpm command installs Mysql client package.
+The following `rpm` command installs Mysql client package.
 ```
 # rpm -ivh  MySQL-client-3.23.57-1.i386.rpm
 Preparing...                ########################################### [100%]
    1:MySQL-client           ########################################### [100%]
 ```
-rpm command and options:  
+`rpm` command and options:  
 
 * -i : install a package
 * -v : verbose
@@ -34,9 +35,9 @@ rpm command and options:
 
 You can also use [dpkg on Debian](http://www.thegeekstuff.com/2010/06/install-remove-deb-package/), [pkgadd on Solaris](http://www.thegeekstuff.com/2010/06/install-remove-sparc-packages/), [depot on HP-UX](http://www.thegeekstuff.com/2010/06/install-remove-depot-packages/) to install packages.  
 
-**2. Query all the RPM Packages using rpm -qa**  
+**2. Query all the `RPM` Packages using rpm -qa**  
 
-You can use rpm command to query all the packages installed in your system.
+You can use `rpm` command to query all the packages installed in your system.
 ```
 # rpm -qa
 cdrecord-2.01-10.7.el5
@@ -52,7 +53,7 @@ To identify whether a particular rpm package is installed on your system, combin
 ```
 # rpm -qa | grep 'cdrecord'
 ```
-**3. Query a Particular RPM Package using rpm -q**  
+**3. Query a Particular `RPM` Package using rpm -q**  
 The above example lists all currently installed package. After installation of a package to check the installation, you can query a particular package and verify as shown below.
 ```
 # rpm -q MySQL-client
@@ -62,11 +63,11 @@ MySQL-client-3.23.57-1
 package MySQL is not installed
 ```
 >### Note
->To query a package, you should specify the exact package name. If the package name is incorrect, then rpm command will report that the package is not installed.
+>To query a package, you should specify the exact package name. If the package name is incorrect, then `rpm` command will report that the package is not installed.
 
-**4. Query RPM Packages in a various format using rpm –queryformat** 
+**4. Query `RPM` Packages in a various format using rpm –queryformat** 
 
-Rpm command provides an option –queryformat, which allows you to give the header tag names, to list the packages. Enclose the header tag with in {}.
+`RPM` command provides an option –queryformat, which allows you to give the header tag names, to list the packages. Enclose the header tag with in {}.
 ```
 # rpm -qa --queryformat '%{name}-%{version}-%{release} %{size}\n'
 cdrecord-2.01-10.7 12324
@@ -77,9 +78,9 @@ setarch-2.0-1.1 235563
 
 #
 ```
-**5. Which RPM package does a file belong to? – Use rpm -qf**
+**5. Which `RPM` package does a file belong to? – Use rpm -qf**
 
-Let us say, you have list of files and you would want to know which package owns all these files. rpm command has options to achieve this.
+Let us say, you have list of files and you would want to know which package owns all these files. `RPM` command has options to achieve this.
 
 The following example shows that /usr/bin/mysqlaccess file is part of the MySQL-client-3.23.57-1 rpm.
 ```
@@ -101,9 +102,9 @@ Use the following to know the list of documentations, for a package that owns a 
 ```
 * -d : refers documentation.
 
-**7. Information about Installed RPM Package using rpm -qi**
+**7. Information about Installed `RPM` Package using rpm -qi**
 
-rpm command provides a lot of information about an installed pacakge using rpm -qi as shown below:
+`rpm` command provides a lot of information about an installed package using rpm -qi as shown below:
 ```
 # rpm -qi MySQL-client
 Name        : MySQL-client                 Relocations: (not relocatable)
@@ -118,7 +119,7 @@ URL         : http://www.mysql.com/
 Summary     : MySQL - Client
 Description : This package contains the standard MySQL clients.
 ```
-If you have an RPM file that you would like to install, but want to know more information about it before installing, you can do the following:
+If you have an `RPM` file that you would like to install, but want to know more information about it before installing, you can do the following:
 ```
 # rpm -qip MySQL-client-3.23.57-1.i386.rpm
 Name        : MySQL-client                 Relocations: (not relocatable)
@@ -138,7 +139,7 @@ Description : This package contains the standard MySQL clients.
 
 **8. List all the Files in a Package using rpm -qlp**
 
-To list the content of a RPM package, use the following command, which will list out the files without extracting into the local directory folder.
+To list the content of a `RPM` package, use the following command, which will list out the files without extracting into the local directory folder.
 ```
 $ rpm -qlp ovpc-2.1.10.rpm
 /usr/bin/mysqlaccess
@@ -163,7 +164,7 @@ To view the list of packages on which this package depends,
 ```
 **10. Find out the state of files in a package using rpm -qsp**
 
-The following command is to find state (installed, replaced or normal) for all the files in a RPM package.
+The following command is to find state (installed, replaced or normal) for all the files in a `RPM` package.
 ```
 # rpm -qsp MySQL-client-3.23.57-1.i386.rpm
 normal        /usr/bin/msql2mysql
@@ -182,7 +183,7 @@ normal        /usr/share/man/man1/mysqladmin.1.gz
 normal        /usr/share/man/man1/mysqldump.1.gz
 normal        /usr/share/man/man1/mysqlshow.1.gz
 ```
-**11. Verify a Particular RPM Package using rpm -Vp**  
+**11. Verify a Particular `RPM` Package using rpm -Vp**  
 
 Verifying a package compares information about the installed files in the package with information about the files taken from the package metadata stored in the rpm database. In the following command, -V is for verification and -p option is used to specify a package name to verify.
 ```
@@ -211,21 +212,21 @@ The following command verify the package which owns the given filename.
 S.5....T c /usr/bin/mysql
 #
 ```
-**13. Upgrading a RPM Package using rpm -Uvh**
+**13. Upgrading a `RPM` Package using rpm -Uvh**
 
-Upgrading a package is similar to installing one, but RPM automatically un-installs existing versions of the package before installing the new one. If an old version of the package is not found, the upgrade option will still install it.
+Upgrading a package is similar to installing one, but `RPM` automatically un-installs existing versions of the package before installing the new one. If an old version of the package is not found, the upgrade option will still install it.
 ```
 # rpm -Uvh MySQL-client-3.23.57-1.i386.rpm
 Preparing... 			########################################### [100%]
 1:MySQL-client          ###########################################
 ```
-**14. Uninstalling a RPM Package using rpm -e**
+**14. Uninstalling a `RPM` Package using rpm -e**
 
 To remove an installed rpm package using -e as shown below. After uninstallation, you can query using rpm -qa and verify the uninstallation.
 ```
 # rpm -ev MySQL-client
 ```
-**15. Verifying all the RPM Packages using rpm -Va**
+**15. Verifying all the `RPM` Packages using rpm -Va**
 
 The following command verifies all the installed packages.
 ```
@@ -239,20 +240,3 @@ S.5....T c /home/httpd/html/horde/ingo/config/backends.php
 S.5....T c /home/httpd/html/horde/ingo/config/prefs.php
 S.5....T c /etc/printcap
 ```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
