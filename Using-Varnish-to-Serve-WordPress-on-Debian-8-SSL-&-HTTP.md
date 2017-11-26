@@ -17,7 +17,7 @@ For HTTPS traffic, Nginx will listen on port `443` and send decrypted traffic to
 
 Our setup is illustrated below. Please note that the frontend Nginx and the backend Nginx are one and are on the same server:
 
-![Nginx Diagram..!](https://github.com/kbab6aoo/HowToArticles/blob/myHowToArticles/images/varnishNginxDiagram.png)
+![Nginx Diagram..!](https://github.com/kbab6aoo/HowToArticles/blob/master/images/varnishNginxDiagram.png)
 This tutorial assumes that you have SSH access to your server running Debian 8 (Jessie)
 
 ## Before You Begin - Checklist
@@ -495,81 +495,3 @@ The output should be similar to that of the HTTP-only site.
 
 >### Note
 >If you’re using a self-signed certificate while testing, add the --no-check-certificate option to the wget command: `wget -SS --no-check-certificate https://www.example-over-https.com`
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
