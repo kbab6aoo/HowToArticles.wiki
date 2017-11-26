@@ -28,7 +28,7 @@ We will copy a file from our origin server (10.0.3.10) in /root/bigfile.txt over
 
 Login on 10.0.3.10 and rsync the file over to 10.0.3.11:
 ```
-rsync -avz -e "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" --progress /root/bigfile.txt 10.0.3.10:/jagho_usr/
+rsync -avz -e "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" --progress /root/bigfile.txt 10.0.3.11:/root/
 ```
 If you are using a different user, for example "username" then you would have to append it in front of destination server. Make sure to have your public key in that user's ~/.ssh/authorized_keys file:
 ```
