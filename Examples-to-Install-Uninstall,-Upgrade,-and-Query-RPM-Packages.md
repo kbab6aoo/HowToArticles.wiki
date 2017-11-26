@@ -55,7 +55,7 @@ To identify whether a particular `rpm` package is installed on your system, comb
 ```
 **3. Query a Particular `RPM` Package using rpm -q** 
  
-The above example lists all currently installed packages. After installation of a package to check the installation, you can query a particular package and verify as shown below.
+The above example lists all currently installed packages. After installation of a package to check the installation, you can query a particular package and verify as shown below:
 ```
 # rpm -q MySQL-client
 MySQL-client-3.23.57-1
@@ -64,11 +64,11 @@ MySQL-client-3.23.57-1
 package MySQL is not installed
 ```
 >### Note
->To query a package, you should specify the exact package name. If the package name is incorrect, then `rpm` command will report that the package is not installed.
+>To query a package, you should specify the exact package name. If the package name is incorrect, then the `rpm` command will report that the package is not installed.
 
 **4. Query `RPM` Packages in a various format using rpm –queryformat** 
 
-`RPM` command provides an option –queryformat, which allows you to give the header tag names, to list the packages. Enclose the header tag with in {}.
+`RPM` command provides an option –queryformat, which allows you to give the header tag names, to list the packages. Enclose the header tag within the `{}`.
 ```
 # rpm -qa --queryformat '%{name}-%{version}-%{release} %{size}\n'
 cdrecord-2.01-10.7 12324
@@ -81,18 +81,18 @@ setarch-2.0-1.1 235563
 ```
 **5. Which `RPM` package does a file belong to? – Use rpm -qf**
 
-Let us say, you have list of files and you would want to know which package owns all these files. `RPM` command has options to achieve this.
+Let us say, you have a list of files and you would like to know which package owns all of the files. The `RPM` command has options to achieve this.
 
-The following example shows that /usr/bin/mysqlaccess file is part of the MySQL-client-3.23.57-1 rpm.
+The following example shows that `/usr/bin/mysqlaccess` file is part of the `MySQL-client-3.23.57-1 rpm`.
 ```
 # rpm -qf /usr/bin/mysqlaccess
 MySQL-client-3.23.57-1
 ```
 * -f : file name
 
-**6. Locate documentation of a package that owns file using rpm -qdf**
+**6. Locate documentation of a package that owns a file using rpm -qdf**
 
-Use the following to know the list of documentations, for a package that owns a file. The following command, gives the location of all the manual pages related to mysql package.
+Use the following to show the list of documentation, for a package that owns a file. The following command, gives the location of all the manual pages related to the `mysql package`.
 ```
 # rpm -qdf /usr/bin/mysqlaccess
 /usr/share/man/man1/mysql.1.gz
@@ -103,9 +103,9 @@ Use the following to know the list of documentations, for a package that owns a 
 ```
 * -d : refers documentation.
 
-**7. Information about Installed `RPM` Package using rpm -qi**
+**7. Information about a Installed `RPM` Package using rpm -qi**
 
-`rpm` command provides a lot of information about an installed package using rpm -qi as shown below:
+The `rpm` command provides a lot of information about an installed package using rpm -qi as shown below:
 ```
 # rpm -qi MySQL-client
 Name        : MySQL-client                 Relocations: (not relocatable)
@@ -138,9 +138,9 @@ Description : This package contains the standard MySQL clients.
 * -i : view information about an rpm
 * -p : specify a package name
 
-**8. List all the Files in a Package using rpm -qlp**
+**8. List all the files in a Package using rpm -qlp**
 
-To list the content of a `RPM` package, use the following command, which will list out the files without extracting into the local directory folder.
+To list the content of a `RPM` package, use the following command, which will list out the files without extracting it into the local directory folder.
 ```
 $ rpm -qlp ovpc-2.1.10.rpm
 /usr/bin/mysqlaccess
@@ -153,6 +153,7 @@ $ rpm -qlp ovpc-2.1.10.rpm
 * q : query the rpm file
 * l : list the files in the package
 * p : specify the package name
+
 You can also extract files from [RPM package using rpm2cpio](http://www.thegeekstuff.com/2010/04/view-and-extract-packages/) as we discussed earlier.  
 
 **9. List the Dependency Packages using rpm -qRP**
@@ -186,7 +187,7 @@ normal        /usr/share/man/man1/mysqlshow.1.gz
 ```
 **11. Verify a Particular `RPM` Package using rpm -Vp**  
 
-Verifying a package compares information about the installed files in the package with information about the files taken from the package metadata stored in the rpm database. In the following command, -V is for verification and -p option is used to specify a package name to verify.
+Verifying a package compares information about the installed files in the package with information about the files taken from the package metadata stored in the `rpm` database. In the following command, -V is for verification and -p option is used to specify a package name to verify.
 ```
 # rpm -Vp MySQL-client-3.23.57-1.i386.rpm
 S.5....T c        /usr/bin/msql2mysql
@@ -207,7 +208,7 @@ The character in the above output denotes the following:
 
 **12. Verify a Package Owning file using rpm -Vf**
 
-The following command verify the package which owns the given filename.
+The following command verifies the package which owns the given filename.
 ```
 # rpm -Vf /usr/bin/mysqlaccess
 S.5....T c /usr/bin/mysql
