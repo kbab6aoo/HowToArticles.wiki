@@ -74,3 +74,36 @@ ExecStart=/usr/sbin/named -f -u bind -4
 ```
 Save and close the editor when you are finished.
 
+Reload the systemd daemon to read the new configuration into the running system:
+```
+sudo systemctl daemon-reload
+```
+Restart BIND to implement the changes:
+```
+sudo systemctl restart bind9
+```
+Now that BIND is installed, let's configure the primary DNS server.
+
+**Configure Primary DNS Server**
+
+BIND's configuration consists of multiple files, which are included from the main configuration file, `named.conf`. These filenames begin with `named` because that is the name of the process that BIND runs. We will start with configuring the options file.
+
+### Configure Options File
+
+On **ns1**, open the `named.conf.options` file for editing:
+```
+sudo nano /etc/bind/named.conf.options
+```
+Above the existing `options` block, create a new ACL block called "trusted". This is where we will define the list of clients that we will allow recursive DNS queries from (i.e. your servers that are in the same datacenter as **ns1**). Using our example private IP addresses, we will add **ns1, ns2, host1,** and **host2** to our list of trusted clients:
+```
+acl "trusted" {
+        10.0.4.5;    # ns1 - can be set to localhost
+        10.0.4.6;    # ns2
+        10.0.3.10;  # host1
+        10.0.3.11;  # host2
+};
+
+options {
+
+        . . .
+```
