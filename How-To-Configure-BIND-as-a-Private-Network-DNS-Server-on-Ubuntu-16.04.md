@@ -219,7 +219,7 @@ $TTL    604800
 @       IN      A       127.0.0.1       ; delete this line
 @       IN      AAAA    ::1             ; delete this line
 ```
-First, you will want to edit the SOA record. Replace the first "localhost" with **ns1**'s FQDN, then replace "root.localhost" with "admin.nyc3.example.com". Also, every time you edit a zone file, you should increment the **serial** value before you restart the `named` process. We will increment it to "3". It should look something like this:
+First, you will want to edit the SOA record. Replace the first "localhost" with **ns1**'s FQDN, then replace "root.localhost" with "admin.lon1.jagho.info". Also, every time you edit a zone file, you should increment the **serial** value before you restart the `named` process. We will increment it to "3". It should look something like this:
 ```
 /etc/bind/zones/db.lon1.jagho.info — updated 1 of 3
 
@@ -257,10 +257,143 @@ host2.lon1.jagho.info.        IN      A      10.0.3.11
 Save and close the `db.lon1.jagho.info` file.  
 
 Our final example forward zone file looks like the following:
+```
+/etc/bind/zones/db.lon1.jagho.info — updated
 
+$TTL    604800
+@       IN      SOA     ns1.lon1.jagho.info. admin.lon1.jagho.info. (
+                  3     ; Serial
+             604800     ; Refresh
+              86400     ; Retry
+            2419200     ; Expire
+             604800 )   ; Negative Cache TTL
+;
+; name servers - NS records
+     IN      NS      ns1.lon1.jagho.info.
+     IN      NS      ns2.lon1.jagho.info.
 
+; name servers - A records
+ns1.lon1.jagho.info.          IN      A       10.0.4.5
+ns2.lon1.jagho.info.          IN      A       10.0.4.6
 
+; 10.128.0.0/16 - A records
+host1.lon1.jagho.info.        IN      A      10.0.3.10
+host2.lon1.jagho.info.        IN      A      10.0.3.11
+```
+Now let's move onto the reverse zone file(s).
 
+**Create Reverse Zone File(s)**
 
+Reverse zone file are where we define DNS PTR records for reverse DNS lookups. That is, when the DNS receives a query by IP address, "10.0.3.10" for example, it will look in the reverse zone file(s) to resolve the corresponding FQDN, "host1.lon1.jagho.info" in this case.
 
+On **ns1**, for each reverse zone specified in the `named.conf.local` file, create a reverse zone file. We will base our reverse zone file(s) on the sample `db.127` zone file. Copy it to the proper location with the following commands (substituting the destination filename so it matches your reverse zone definition):
+```
+cd /etc/bind/zones
+sudo cp ../db.127 ./db.10.0
+```
+Edit the reverse zone file that corresponds to the reverse zone(s) defined in `named.conf.local`:
+```
+sudo nano /etc/bind/zones/db.10.0
+```
+Initially, it will look something like the following:
+```
+/etc/bind/zones/db.10.0 — original
 
+$TTL    604800
+@       IN      SOA     localhost. root.localhost. (
+                              1         ; Serial
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+;
+@       IN      NS      localhost.      ; delete this line
+1.0.0   IN      PTR     localhost.      ; delete this line
+```
+In the same manner as the forward zone file, you will want to edit the SOA record and increment the **serial** value. It should look something like this:
+```
+/etc/bind/zones/db.10.0 — updated 1 of 3
+
+@       IN      SOA     ns1.lon1.jagho.info. admin.lon1.jagho.info. (
+                              3         ; Serial
+
+                              . . .
+```
+Now delete the two records at the end of the file (after the SOA record). If you're not sure which lines to delete, they are marked with a "delete this line" comment above.
+
+At the end of the file, add your name server records with the following lines (replace the names with your own). Note that the second column specifies that these are "NS" records:
+```
+/etc/bind/zones/db.10.0 — updated 2 of 3
+
+. . .
+
+; name servers - NS records
+      IN      NS      ns1.lon1.jagho.info.
+      IN      NS      ns2.lon1.jagho.info.
+```
+Then add **PTR** records for all of your servers whose IP addresses are on the subnet of the zone file that you are editing. In our example, this includes all of our hosts because they are all on the `10.0.0.0/16` subnet. Note that the first column consists of the last two octets of your servers' private IP addresses in reversed order. Be sure to substitute names and private IP addresses to match your servers:
+```
+/etc/bind/zones/db.10.0 — updated 3 of 3
+
+. . .
+
+; PTR Records
+5.4   IN      PTR     ns1.lon1.jagho.info.    ; 10.0.4.5
+6.4   IN      PTR     ns2.lon1.jagho.info.    ; 10.0.4.6
+3.10  IN      PTR     host1.lon1.jagho.info.  ; 10.0.3.10
+3.11  IN      PTR     host2.lon1.jagho.info.  ; 10.0.3.11
+```
+Save and close the reverse zone file (repeat this section if you need to add more reverse zone files).
+
+Our final example reverse zone file looks like the following:
+```
+/etc/bind/zones/db.10.0 — updated
+
+$TTL    604800
+@       IN      SOA     lon1.jagho.info. admin.lon1.jagho.info. (
+                              3         ; Serial
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+; name servers
+      IN      NS      ns1.lon1.jagho.info.
+      IN      NS      ns2.lon1.jagho.info.
+
+; PTR Records
+5.4   IN      PTR     ns1.lon1.jagho.info.    ; 10.0.4.5
+6.4   IN      PTR     ns2.lon1.jagho.info.    ; 10.0.4.6
+3.10  IN      PTR     host1.lon1.jagho.info.  ; 10.0.3.10
+3.11  IN      PTR     host2.lon1.jagho.info.  ; 10.0.3.11
+```
+**Check BIND Configuration Syntax**
+
+Run the following command to check the syntax of the `named.conf*` files:
+```
+sudo named-checkconf
+```
+If your named configuration files have no syntax errors, you will return to your shell prompt and see no error messages. If there are problems with your configuration files, review the error message and the "Configure Primary DNS Server" section, then try `named-checkconf` again.
+
+The `named-checkzone` command can be used to check the correctness of your zone files. Its first argument specifies a zone name, and the second argument specifies the corresponding zone file, which are both defined in `named.conf.local`.
+
+For example, to check the "lon1.jagho.info" forward zone configuration, run the following command (change the names to match your forward zone and file):
+```
+sudo named-checkzone lon1.jagho.info db.lon1.jagho.info
+```
+And to check the "0.10.in-addr.arpa" reverse zone configuration, run the following command (change the numbers to match your reverse zone and file):
+```
+sudo named-checkzone 0.10.in-addr.arpa /etc/bind/zones/db.10.0
+```
+When all of your configuration and zone files have no errors in them, you should be ready to restart the BIND service.
+
+## Restart BIND
+
+Restart BIND:
+```
+sudo systemctl restart bind9
+```
+If you have the UFW firewall configured, open up access to BIND by typing:
+```
+sudo ufw allow Bind9
+```
+Your primary DNS server is now setup and ready to respond to DNS queries. Let's move on to creating the secondary DNS server.
