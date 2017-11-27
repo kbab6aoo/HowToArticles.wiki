@@ -37,5 +37,5 @@ ns2 | Secondary DNS Server | ns2.lon1.jagho.info | 10.0.4.6
 host1 | Generic Host 1 | host1.lon1.jagho.info | 10.0.3.10
 host2 | Generic Host 2 | host2.lon1.jagho.info | 10.0.3.11
 
->### Note
+>#### Note
 >Your existing setup will be different, but the example names and IP addresses will be used to demonstrate how to configure a DNS server to provide a functioning internal DNS. You should be able to easily adapt this setup to your own environment by replacing the host names and private IP addresses with your own. It is not necessary to use the region name of the datacenter in your naming scheme, but we use it here to denote that these hosts belong to a particular datacenter's private network. If you utilize multiple datacenters, you can set up an internal DNS within each respective datacenter.
