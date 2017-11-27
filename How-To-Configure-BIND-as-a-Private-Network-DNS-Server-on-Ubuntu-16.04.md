@@ -38,4 +38,16 @@ host1 | Generic Host 1 | host1.lon1.jagho.info | 10.0.3.10
 host2 | Generic Host 2 | host2.lon1.jagho.info | 10.0.3.11
 
 >#### Note
->Your existing setup will be different, but the example names and IP addresses will be used to demonstrate how to configure a DNS server to provide a functioning internal DNS. You should be able to easily adapt this setup to your own environment by replacing the host names and private IP addresses with your own. It is not necessary to use the region name of the datacenter in your naming scheme, but we use it here to denote that these hosts belong to a particular datacenter's private network. If you utilize multiple datacenters, you can set up an internal DNS within each respective datacenter.
+>Your existing setup will be different, but the example names and IP addresses will be used to demonstrate how to configure a DNS server to provide a functioning internal DNS. You should be able to easily adapt this setup to your own environment by replacing the host names and private IP addresses with your own. It is not necessary to use the region name of the datacenter in your naming scheme, but we use it here to denote that these hosts belong to a particular datacenter's private network. If you utilize multiple datacenters, you can set up an internal DNS within each respective datacenter.  
+
+By the end of this tutorial, we will have a primary DNS server, **ns1**, and optionally a secondary DNS server, **ns2**, which will serve as a backup.  
+
+Let's get started by installing our Primary DNS server, ns1.
+
+Install BIND on DNS Servers
+
+>#### Note
+>Text that is highlighted in _**bold**_ is important! It will often be used to denote something that needs to be replaced with your own settings or that it should be modified or added to a configuration file. For example, if you see something like **_host1.nyc3.example.com_**, replace it with the FQDN of your own server. Likewise, if you see _**host1_private_IP**_, replace it with the private IP address of your own server.  
+
+On both DNS servers, **ns1** and **ns2**, update the `apt` package cache by typing:
+
