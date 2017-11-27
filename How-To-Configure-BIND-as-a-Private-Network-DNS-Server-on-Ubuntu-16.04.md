@@ -70,7 +70,7 @@ Add "-4" to the end of the `ExecStart` directive. It should look like the follow
 
 . . .
 [Service]
-ExecStart=/usr/sbin/named -f -u bind _**-4**_
+ExecStart=/usr/sbin/named -f -u bind -**4**
 ```
 Save and close the editor when you are finished.
 
