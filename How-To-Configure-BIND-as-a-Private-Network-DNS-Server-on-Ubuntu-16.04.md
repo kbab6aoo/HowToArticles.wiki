@@ -64,13 +64,13 @@ Before continuing, let's set BIND to IPv4 mode. On both servers, edit the `bind9
 ```
 sudo systemctl edit --full bind9
 ```
-Add "-4" to the end of the `ExecStart` directive. It should look like the following:
+Add "_**-4**_" to the end of the `ExecStart` directive. It should look like the following:
 ```
 /etc/systemd/systemd/bind9.service
 
 . . .
 [Service]
-ExecStart=/usr/sbin/named -f -u bind -**4**
+ExecStart=/usr/sbin/named -f -u bind -4
 ```
 Save and close the editor when you are finished.
 
