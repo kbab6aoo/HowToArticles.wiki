@@ -22,7 +22,7 @@ For the purposes of this article, we will assume the following:
 
 * We have an additional two servers which will be designated as our DNS name servers. We will refer to these as ns1 and ns2 in this guide.
 
-* All of these servers exist in the same AWS region. We will assume that this is the lon1 datacenter.
+* All of these servers exist in the same AWS region. We will assume that this is the **lon1** datacenter.
 
 * All of these servers are on the 10.0.0/16 subnet. (You will likely have to adjust this for your servers).
 
