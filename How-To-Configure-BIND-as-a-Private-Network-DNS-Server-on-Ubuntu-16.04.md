@@ -51,3 +51,24 @@ Install BIND on DNS Servers
 
 On both DNS servers, **ns1** and **ns2**, update the `apt` package cache by typing:
 
+```
+sudo apt-get update
+```
+Now install BIND:
+```
+sudo apt-get install bind9 bind9utils bind9-doc
+```
+**IPv4 Mode**
+
+Before continuing, let's set BIND to IPv4 mode. On both servers, edit the `bind9` systemd unit file by typing:
+```
+sudo systemctl edit --full bind9
+```
+Add "-4" to the end of the `ExecStart` directive. It should look like the following:
+```
+/etc/systemd/systemd/bind9.service
+
+. . .
+[Service]
+ExecStart=/usr/sbin/named -f -u bind -4
+```
