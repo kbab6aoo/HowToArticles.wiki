@@ -166,6 +166,7 @@ zone "lon1.jagho.info" {
     file "/etc/bind/zones/db.lon1.jagho.info"; # zone file path
     allow-transfer { 10.0.4.6; };           # ns2 private IP address - secondary
 };
+```
 Assuming that our private subnet is `10.0.0.0/16`, add the reverse zone by with the following lines (**note that our reverse zone name starts with "0.10" which is the octet reversal of "10.0"**):
 ```
 /etc/bind/named.conf.local — 2 of 2
