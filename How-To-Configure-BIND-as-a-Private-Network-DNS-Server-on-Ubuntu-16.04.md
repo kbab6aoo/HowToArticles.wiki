@@ -96,6 +96,9 @@ sudo nano /etc/bind/named.conf.options
 ```
 Above the existing `options` block, create a new ACL block called "trusted". This is where we will define the list of clients that we will allow recursive DNS queries from (i.e. your servers that are in the same datacenter as **ns1**). Using our example private IP addresses, we will add **ns1, ns2, host1,** and **host2** to our list of trusted clients:
 ```
+/etc/bind/named.conf.options — 1 of 3
+
+
 acl "trusted" {
         10.0.4.5;    # ns1 - can be set to localhost
         10.0.4.6;    # ns2
