@@ -98,7 +98,6 @@ Above the existing `options` block, create a new ACL block called "trusted". Thi
 ```
 /etc/bind/named.conf.options — 1 of 3
 
-
 acl "trusted" {
         10.0.4.5;    # ns1 - can be set to localhost
         10.0.4.6;    # ns2
@@ -110,3 +109,156 @@ options {
 
         . . .
 ```
+Now that we have our list of trusted DNS clients, we will want to edit the `options` block. Currently, the start of the block looks like the following:
+```
+/etc/bind/named.conf.options — 2 of 3
+
+        . . .
+};
+
+options {
+        directory "/var/cache/bind";
+        . . .
+}
+```
+Below the `directory` directive, add the highlighted configuration lines (and substitute in the proper **ns1** IP address) so it looks something like this:
+```
+/etc/bind/named.conf.options — 3 of 3
+
+        . . .
+
+};
+
+options {
+        directory "/var/cache/bind";
+
+        recursion yes;                 # enables resursive queries
+        allow-recursion { trusted; };  # allows recursive queries from "trusted" clients
+        listen-on { 10.0.4.5; };   # ns1 private IP address - listen on private network only
+        allow-transfer { none; };      # disable zone transfers by default
+
+        forwarders {
+                8.8.8.8;
+                8.8.4.4;
+        };
+
+        . . .
+};
+When you are finished, save and close the `named.conf.options` file. The above configuration specifies that only your own servers (the "trusted" ones) will be able to query your DNS server.
+
+Next, we will configure the local file, to specify our DNS zones.
+
+**Configure Local File**
+
+On **ns1**, open the `named.conf.local` file for editing:
+```
+sudo nano /etc/bind/named.conf.local
+```
+Aside from a few comments, the file should be empty. Here, we will specify our forward and reverse zones.
+
+Add the forward zone with the following lines (substitute the zone name with your own):
+```
+/etc/bind/named.conf.local — 1 of 2
+
+zone "lon1.jagho.info" {
+    type master;
+    file "/etc/bind/zones/db.lon1.jagho.info"; # zone file path
+    allow-transfer { 10.0.4.6; };           # ns2 private IP address - secondary
+};
+Assuming that our private subnet is `10.0.0.0/16`, add the reverse zone by with the following lines (**note that our reverse zone name starts with "0.10" which is the octet reversal of "10.0"**):
+```
+/etc/bind/named.conf.local — 2 of 2
+
+
+    . . .
+};
+
+zone "0.10.in-addr.arpa" {
+    type master;
+    file "/etc/bind/zones/db.10.0";  # 10.0.0.0/16 subnet
+    allow-transfer { 10.0.4.6; };  # ns2 private IP address - secondary
+};
+```
+If your servers span multiple private subnets but are in the same datacenter, be sure to specify an additional zone and zone file for each distinct subnet. When you are finished adding all of your desired zones, save and exit the `named.conf.local` file.
+
+Now that our zones are specified in BIND, we need to create the corresponding forward and reverse zone files.
+
+**Create Forward Zone File**
+
+The forward zone file is where we define DNS records for forward DNS lookups. That is, when the DNS receives a name query, "host1.lon1.jagho.info" for example, it will look in the forward zone file to resolve **host1**'s corresponding private IP address.
+
+Let's create the directory where our zone files will reside. According to our **named.conf.local** configuration, that location should be `/etc/bind/zones`:
+```
+sudo mkdir /etc/bind/zones
+```
+We will base our forward zone file on the sample `db.local` zone file. Copy it to the proper location with the following commands:
+```
+cd /etc/bind/zones
+sudo cp ../db.local ./db.lon1.jagho.info
+```
+Now let's edit our forward zone file:
+```
+sudo nano /etc/bind/zones/db.lon1.jagho.info
+```
+Initially, it will look something like the following:
+```
+/etc/bind/zones/db.lon1.jagho.info — original
+
+
+$TTL    604800
+@       IN      SOA     localhost. root.localhost. (
+                              2         ; Serial
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+;
+@       IN      NS      localhost.      ; delete this line
+@       IN      A       127.0.0.1       ; delete this line
+@       IN      AAAA    ::1             ; delete this line
+```
+First, you will want to edit the SOA record. Replace the first "localhost" with **ns1**'s FQDN, then replace "root.localhost" with "admin.nyc3.example.com". Also, every time you edit a zone file, you should increment the **serial** value before you restart the `named` process. We will increment it to "3". It should look something like this:
+```
+/etc/bind/zones/db.lon1.jagho.info — updated 1 of 3
+
+@       IN      SOA     ns1.lon1.jagho.info. admin.lon1.jagho.info. (
+                              3         ; Serial
+
+                              . . .
+```
+Now delete the three records at the end of the file (after the SOA record). If you're not sure which lines to delete, they are marked with a "delete this line" comment above.
+
+At the end of the file, add your name server records with the following lines (replace the names with your own). Note that the second column specifies that these are "NS" records:
+```
+/etc/bind/zones/db.lon1.jagho.info — updated 2 of 3
+
+. . .
+
+; name servers - NS records
+    IN      NS      ns1.lon1.jagho.info.
+    IN      NS      ns2.lon1.jagho.info.
+```
+Then add the A records for your hosts that belong in this zone. This includes any server whose name we want to end with ".lon1.jagho.info" (substitute the names and private IP addresses). Using our example names and private IP addresses, we will add A records for **ns1, ns2, host1,** and **host2** like so:
+```
+/etc/bind/zones/db.lon1.jagho.info — updated 3 of 3
+
+. . .
+
+; name servers - A records
+ns1.lon1.jagho.info.          IN      A       10.0.4.5
+ns2.lon1.jagho.info.          IN      A       10.0.4.6
+
+; 10.0.0.0/16 - A records
+host1.lon1.jagho.info.        IN      A      10.0.3.10
+host2.lon1.jagho.info.        IN      A      10.0.3.11
+```
+Save and close the `db.lon1.jagho.info` file.  
+
+Our final example forward zone file looks like the following:
+
+
+
+
+
+
+
