@@ -144,6 +144,7 @@ options {
 
         . . .
 };
+```
 When you are finished, save and close the `named.conf.options` file. The above configuration specifies that only your own servers (the "trusted" ones) will be able to query your DNS server.
 
 Next, we will configure the local file, to specify our DNS zones.
