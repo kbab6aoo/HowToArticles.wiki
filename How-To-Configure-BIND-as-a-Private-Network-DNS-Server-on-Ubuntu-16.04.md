@@ -177,7 +177,7 @@ Assuming that our private subnet is `10.0.0.0/16`, add the reverse zone by with 
 
 zone "0.10.in-addr.arpa" {
     type master;
-    file "/etc/bind/zones/db.10.0";  # 10.0.0.0/16 subnet
+    file "/etc/bind/zones/db.10.0";  # 10.0.4.0/24 subnet
     allow-transfer { 10.0.4.6; };  # ns2 private IP address - secondary
 };
 ```
@@ -250,7 +250,7 @@ Then add the A records for your hosts that belong in this zone. This includes an
 ns1.lon1.jagho.info.          IN      A       10.0.4.5
 ns2.lon1.jagho.info.          IN      A       10.0.4.6
 
-; 10.0.0.0/16 - A records
+; 10.0.3.0/24 - A records
 host1.lon1.jagho.info.        IN      A      10.0.3.10
 host2.lon1.jagho.info.        IN      A      10.0.3.11
 ```
@@ -276,7 +276,7 @@ $TTL    604800
 ns1.lon1.jagho.info.          IN      A       10.0.4.5
 ns2.lon1.jagho.info.          IN      A       10.0.4.6
 
-; 10.128.0.0/16 - A records
+; 10.0.4.0/24 - A records
 host1.lon1.jagho.info.        IN      A      10.0.3.10
 host2.lon1.jagho.info.        IN      A      10.0.3.11
 ```
@@ -340,8 +340,8 @@ Then add **PTR** records for all of your servers whose IP addresses are on the s
 ; PTR Records
 5.4   IN      PTR     ns1.lon1.jagho.info.    ; 10.0.4.5
 6.4   IN      PTR     ns2.lon1.jagho.info.    ; 10.0.4.6
-3.10  IN      PTR     host1.lon1.jagho.info.  ; 10.0.3.10
-3.11  IN      PTR     host2.lon1.jagho.info.  ; 10.0.3.11
+10.3  IN      PTR     host1.lon1.jagho.info.  ; 10.0.3.10
+11.3  IN      PTR     host2.lon1.jagho.info.  ; 10.0.3.11
 ```
 Save and close the reverse zone file (repeat this section if you need to add more reverse zone files).
 
@@ -363,8 +363,8 @@ $TTL    604800
 ; PTR Records
 5.4   IN      PTR     ns1.lon1.jagho.info.    ; 10.0.4.5
 6.4   IN      PTR     ns2.lon1.jagho.info.    ; 10.0.4.6
-3.10  IN      PTR     host1.lon1.jagho.info.  ; 10.0.3.10
-3.11  IN      PTR     host2.lon1.jagho.info.  ; 10.0.3.11
+10.3  IN      PTR     host1.lon1.jagho.info.  ; 10.0.3.10
+11.3  IN      PTR     host2.lon1.jagho.info.  ; 10.0.3.11
 ```
 **Check BIND Configuration Syntax**
 
