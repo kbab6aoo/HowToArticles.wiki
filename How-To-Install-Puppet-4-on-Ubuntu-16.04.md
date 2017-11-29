@@ -249,5 +249,6 @@ Output excerpt
 ```
 Congratulations! You've successfully installed Puppet in Master/Agent mode.
 
-**Conclusion**
+**Conclusion**  
+
 Now that you have a basic agent/master Puppet installation, you are ready to learn more about how to use Puppet to manage your server infrastructure. Check out the following tutorial: Getting Started With Puppet Code: Manifests and Modules.
