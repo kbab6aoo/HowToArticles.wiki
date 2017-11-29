@@ -80,3 +80,36 @@ JAVA_ARGS="-Xms3g -Xmx3g -XX:MaxPermSize=256m"
 ```
 Save and exit when you're done.
 
+**Open the firewall**
+
+When we start Puppet Server, it will use port 8140 to communicate, so we'll ensure it's open:
+```
+puppet$ sudo ufw allow 8140
+```
+Next, we'll start Puppet server.
+
+**Start Puppet server**
+
+We'll use `systemctl` to start Puppet server:
+```
+puppet$ sudo systemctl start puppetserver
+```
+This will take some time to complete.
+
+Once we're returned to the command prompt, we'll verify we've succeeded since `systemctl` doesn't display the outcome of all service management commands:
+```
+puppet$ sudo systemctl status puppetserver
+```
+We should see a line that says "active (running)" and the last line should look something like:
+```
+Output
+Dec 07 16:27:33 puppet systemd[1]: Started puppetserver Service.
+```
+Now that we've ensured the server is running, we'll configure it to start at boot:
+```
+puppet$ sudo systemctl enable puppetserver
+```
+With the server running, now we're ready to set up Puppet Agent on our two agent machines, `db1` and `web1`.
+
+
+
