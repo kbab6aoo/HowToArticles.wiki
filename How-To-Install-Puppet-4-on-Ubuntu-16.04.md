@@ -46,3 +46,27 @@ When you're done, save and exit.
 
 >**Note**: 
 >By default, Puppet agents will look for the Puppet master at puppet to make it easier to get Puppet set up. This means we must use the name puppet in /etc/hosts. If puppet does not resolve to the Puppet master, the agents will not be able to make contact without configuring the server value in the agent's puppet.conf.
+
+### Step 2 — Installing Puppet Server
+Puppet Server is the software that pushes configuration from the Puppet master to the other servers. It runs only on the Puppet master; the other hosts will run the Puppet Agent.
+
+>**Note**: 
+>The Ubuntu package manager does contain packages for Puppet, but many administrators need to manage multiple operating systems and versions. In this case, working with the official Puppet Labs repositories can simplify administration by allowing you to maintain the same Puppet version on all systems.
+
+We'll enable the official Puppet Labs collection repository with these commands:
+```
+puppet$ curl -O https://apt.puppetlabs.com/puppetlabs-release-pc1-xenial.deb
+puppet$ sudo dpkg -i puppetlabs-release-pc1-xenial.deb
+puppet$ sudo apt-get update
+```
+When `apt-get update` is complete, ensuring that we'll be pulling from the Puppet Labs repository, we'll install the `puppetserver` package:
+```
+puppet$ sudo apt-get install puppetserver
+```
+Press `Y` to proceed. Once installation is complete, and before we start the server, we'll take a moment to configure the memory.
+
+**Configure memory allocation**
+
+By default, Puppet Server is configured to use 2 GB of RAM. You can customize this setting based on how much free memory the master server has and how many agent nodes it will manage.
+
+To customize it, open /etc/default/puppetserver:
