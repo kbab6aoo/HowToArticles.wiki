@@ -44,4 +44,5 @@ puppet_ip_address    puppet
 ```
 When you're done, save and exit.
 
-
+>**Note**: 
+>By default, Puppet agents will look for the Puppet master at puppet to make it easier to get Puppet set up. This means we must use the name puppet in /etc/hosts. If puppet does not resolve to the Puppet master, the agents will not be able to make contact without configuring the server value in the agent's puppet.conf.
