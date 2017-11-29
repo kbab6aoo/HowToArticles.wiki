@@ -70,3 +70,13 @@ Press `Y` to proceed. Once installation is complete, and before we start the ser
 By default, Puppet Server is configured to use 2 GB of RAM. You can customize this setting based on how much free memory the master server has and how many agent nodes it will manage.
 
 To customize it, open /etc/default/puppetserver:
+```
+puppet$ sudo nano /etc/default/puppetserver
+```
+Then find the `JAVA_ARGS` line, and use the `-Xms` and `-Xmx` parameters to set the memory allocation. We'll increase ours to 3 gigabytes:
+`/etc/default/puppetserver`
+```javascript
+JAVA_ARGS="-Xms3g -Xmx3g -XX:MaxPermSize=256m"
+```
+Save and exit when you're done.
+
