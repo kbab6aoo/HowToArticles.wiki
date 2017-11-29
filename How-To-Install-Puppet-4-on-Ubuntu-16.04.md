@@ -138,7 +138,7 @@ db1$ sudo systemctl start puppet
 db1$ sudo systemctl enable puppet
 ```
 Finally, we'll repeat these steps on `web1`:
-```bash
+```
 web1$ wget https://apt.puppetlabs.com/puppetlabs-release-pc1-xenial.deb
 web1$ sudo dpkg -i puppetlabs-release-pc1-xenial.deb
 web1$ sudo apt-get update
@@ -197,5 +197,41 @@ We'll begin by creating the default manifest, `site.pp`, in the default location
 puppet$ sudo nano /etc/puppetlabs/code/environments/production/manifests/site.pp
 ```
 We'll use Puppet's domain-specific language to create a file called `it_works.txt` on agent nodes located in the `tmp` directory which contains the public IP address of the agent server and sets the permissions to `-rw-r--r--`:
+`site.pp example`
+```
+file {'/tmp/it_works.txt':                        # resource type file and filename
+  ensure  => present,                             # make sure it exists
+  mode    => '0644',                              # file permissions
+  content => "It works on ${ipaddress_eth0}!\n",  # Print the eth0 IP fact
+}
+```
+By default Puppet Server runs the commands in its manifests by default every 30 minutes. If the file is removed, the `ensure` directive will cause it to be recreated. The `mode` directive will set the file permissions, and the content directive add `content` to the directive.
 
+We can also test the manifest on a single node using `puppet agent --test`. Note that `--test` is not a flag for a dry run; if it's successful, it will change the agent's configuration.
+
+Rather than waiting for the Puppet master to apply the changes, we'll apply the manifest now on `db1`:
+```
+db1$ sudo /opt/puppetlabs/bin/puppet agent --test
+```
+The output should look something like:
+```
+Output
+Info: Using configured environment 'production'
+Info: Retrieving pluginfacts
+Info: Retrieving plugin
+Info: Loading facts
+Info: Caching catalog for db1.localdomain
+Info: Applying configuration version '1481131595'
+Notice: /Stage[main]/Main/File[/tmp/it_works.txt]/ensure: defined content as '{md5}acfb1c7d032ed53c7638e9ed5e8173b0'
+Notice: Applied catalog in 0.03 seconds
+```
+When it's done, we'll check the file contents:
+```
+db1$ cat /tmp/it_works.txt
+```
+```
+Output
+ It works on 203.0.113.0!
+```
+Repeat this for `web1` or, if you prefer, check back in half an hour or so to verify that the Puppet master is running automatically.
 
