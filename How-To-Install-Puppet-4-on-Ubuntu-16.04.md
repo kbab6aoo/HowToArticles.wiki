@@ -193,5 +193,9 @@ Now that all of the certificates are signed, Puppet can manage the infrastructur
 Puppet uses a domain-specific language to describe system configurations, and these descriptions are saved to files called "manifests", which have a `.pp` file extension. You can learn more about these in the Getting Started with Puppet Code: Manifests and Modules guide, but for now we'll create a brief directive to verify that the Puppet Server can manage the Agents as expected.
 
 We'll begin by creating the default manifest, `site.pp`, in the default location:
+```
+puppet$ sudo nano /etc/puppetlabs/code/environments/production/manifests/site.pp
+```
+We'll use Puppet's domain-specific language to create a file called `it_works.txt` on agent nodes located in the `tmp` directory which contains the public IP address of the agent server and sets the permissions to `-rw-r--r--`:
 
 
