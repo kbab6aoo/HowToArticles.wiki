@@ -111,5 +111,87 @@ puppet$ sudo systemctl enable puppetserver
 ```
 With the server running, now we're ready to set up Puppet Agent on our two agent machines, `db1` and `web1`.
 
+### Step 3 — Installing the Puppet Agent
+
+The Puppet agent software must be installed on any server that the Puppet master will manage. In most cases, this will include every server in your infrastructure.
+
+>**Note**: 
+>The Puppet agent can run on all major Linux distributions, some UNIX platforms, and Windows. Installation instructions vary on each OS. Directions to install the Puppet agent on CentOS are available here, and you can find directions for the complete set of installation targets in the Puppet Reference Manual.
+
+**Enable the official Puppet Labs repository**
+
+First we'll enable the official Puppet Labs collection repository with these commands:
+```
+db1$ wget https://apt.puppetlabs.com/puppetlabs-release-pc1-xenial.deb
+db1$ sudo dpkg -i puppetlabs-release-pc1-xenial.deb
+db1$ sudo apt-get update
+```
+**Install the Puppet agent package**
+
+Then, we'll install the `puppet-agent` package:
+```
+db1$ sudo apt-get install puppet-agent
+```
+We'll start the agent and enable it to start on boot:
+```
+db1$ sudo systemctl start puppet
+db1$ sudo systemctl enable puppet
+```
+Finally, we'll repeat these steps on `web1`:
+```
+wget https://apt.puppetlabs.com/puppetlabs-release-pc1-xenial.deb
+web1$ sudo dpkg -i puppetlabs-release-pc1-xenial.deb
+web1$ sudo apt-get update
+web1$ sudo apt-get install puppet-agent
+web1$ sudo systemctl enable puppet
+web1$ sudo systemctl start puppet
+```
+Now that both agent nodes are running the Puppet agent software, we will sign the certificates on the Puppet master.
+
+### Step 4 — Signing Certificates on Puppet Master
+
+The first time Puppet runs on an agent node, it sends a certificate signing request to the Puppet master. Before Puppet Server will be able to communicate with and control the agent node, it must sign that particular agent node's certificate.
+
+**List current certificate requests**
+
+To list all unsigned certificate requests, run the following command on the Puppet master:
+```
+puppet$ sudo /opt/puppetlabs/bin/puppet cert list
+```
+There should be one request for each host you set up, that looks something like the following:
+```
+Output:
+  "db1.localdomain"  (SHA256) 46:19:79:3F:70:19:0A:FB:DA:3D:C8:74:47:EF:C8:B0:05:8A:06:50:2B:40:B3:B9:26:35:F6:96:17:85:5E:7C
+  "web1.localdomain" (SHA256) 9D:49:DE:46:1C:0F:40:19:9B:55:FC:97:69:E9:2B:C4:93:D8:A6:3C:B8:AB:CB:DD:E6:F5:A0:9C:37:C8:66:A0
+```
+A `+` in front of a certificate indicates it has been signed. The absence of a plus sign indicates our new certificate has not been signed yet.
+
+**Sign requests**
+
+To sign a single certificate request, use the `puppet cert sign` command, with the hostname of the certificate as it is displayed in the certificate request.
+
+For example, to sign db1's certificate, you would use the following command:
+```
+puppet$ sudo /opt/puppetlabs/bin/puppet cert sign db1.localdomain
+```
+Output similar to the example below indicates that the certificate request has been signed:
+```
+Output:
+Notice: Signed certificate request for db.localdomain
+Notice: Removing file Puppet::SSL::CertificateRequest db1.localdomain at '/etc/puppetlabs/puppet/ssl/ca/requests/db1.localdomain.pem'
+```
+The Puppet master can now communicate and control the node that the signed certificate belongs to. You can also sign all current requests at once.
+
+We'll use the `--all` option to sign the remaining certificate:
+```
+puppet$ sudo /opt/puppetlabs/bin/puppet cert sign --all
+```
+Now that all of the certificates are signed, Puppet can manage the infrastructure. You can learn more about managing certificates in the How to Manage Puppet 4 Certificates cheat sheet.
+
+### Step 5 — Verifying the Installation
+
+Puppet uses a domain-specific language to describe system configurations, and these descriptions are saved to files called "manifests", which have a `.pp` file extension. You can learn more about these in the Getting Started with Puppet Code: Manifests and Modules guide, but for now we'll create a brief directive to verify that the Puppet Server can manage the Agents as expected.
+
+We'll begin by creating the default manifest, `site.pp`, in the default location:
 
 
