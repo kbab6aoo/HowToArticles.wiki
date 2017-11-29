@@ -138,8 +138,8 @@ db1$ sudo systemctl start puppet
 db1$ sudo systemctl enable puppet
 ```
 Finally, we'll repeat these steps on `web1`:
-```
-wget https://apt.puppetlabs.com/puppetlabs-release-pc1-xenial.deb
+```bash
+web1$ wget https://apt.puppetlabs.com/puppetlabs-release-pc1-xenial.deb
 web1$ sudo dpkg -i puppetlabs-release-pc1-xenial.deb
 web1$ sudo apt-get update
 web1$ sudo apt-get install puppet-agent
