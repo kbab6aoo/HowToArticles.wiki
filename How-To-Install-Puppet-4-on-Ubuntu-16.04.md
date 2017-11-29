@@ -234,4 +234,20 @@ Output
  It works on 203.0.113.0!
 ```
 Repeat this for `web1` or, if you prefer, check back in half an hour or so to verify that the Puppet master is running automatically.
+>**Note**: 
+>You can check the log file on the Puppet master to see when Puppet last compiled the catalog for an agent, which indicates that any changes required should have been applied.
+```
+puppet$ tail /var/log/puppetlabs/puppetserver/puppetserver.log
+```
+```
+Output excerpt
+ . . . 
+2016-12-07 17:35:00,913 INFO  [qtp273795958-70] [puppetserver] Puppet Caching node for web1.localdomain
+2016-12-07 17:35:02,804 INFO  [qtp273795958-68] [puppetserver] Puppet Caching node for web1.localdomain
+2016-12-07 17:35:02,965 INFO  [qtp273795958-68] [puppetserver] Puppet Compiled catalog for web1.localdomain in environment production in 0.13 seconds
+ . . .
+```
+Congratulations! You've successfully installed Puppet in Master/Agent mode.
 
+**Conclusion**
+Now that you have a basic agent/master Puppet installation, you are ready to learn more about how to use Puppet to manage your server infrastructure. Check out the following tutorial: Getting Started With Puppet Code: Manifests and Modules.
