@@ -47,7 +47,7 @@ Let's get started by installing our Primary DNS server, ns1.
 Install BIND on DNS Servers
 
 >#### Note
->Text that is highlighted in _**bold**_ is important! It will often be used to denote something that needs to be replaced with your own settings or that it should be modified or added to a configuration file. For example, if you see something like **_host1.nyc3.example.com_**, replace it with the FQDN of your own server. Likewise, if you see _**host1_private_IP**_, replace it with the private IP address of your own server.  
+>Text that is highlighted in _**bold**_ is important! It will often be used to denote something that needs to be replaced with your own settings or that it should be modified or added to a configuration file. For example, if you see something like **_host1.lon1.jagho.info_**, replace it with the FQDN of your own server. Likewise, if you see _**host1_private_IP**_, replace it with the private IP address of your own server.  
 
 On both DNS servers, **ns1** and **ns2**, update the `apt` package cache by typing:
 
